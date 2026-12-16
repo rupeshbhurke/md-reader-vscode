@@ -530,6 +530,29 @@ pre.mermaid[data-processed] {
   background: var(--table-head-bg);
 }
 
+/* Sticky header: reader.js translates the th cells while the table scrolls
+   past the viewport top (they need their own background once they move). */
+#reader-content th {
+  background: var(--table-head-bg);
+  position: relative;
+  z-index: 1;
+}
+
+/* Floating horizontal scrollbar for tables whose own bar is off-screen. */
+#table-scrollbar {
+  position: fixed;
+  bottom: 0;
+  height: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  z-index: 350;
+  display: none;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+#table-scrollbar.visible { display: block; }
+#table-scrollbar > div { height: 1px; }
+
 #reader-content th {
   font-family: var(--font-ui);
   font-weight: 600;
@@ -1460,7 +1483,7 @@ body.lightbox-open #image-lightbox {
    webview — see reader.js) as well as an ordinary Ctrl+P / browser print. */
 @media print {
   /* Reading-mode chrome has no place on a printed page */
-  #progress-bar, #reading-meta, #toc-overlay, #toc-backdrop,
+  #progress-bar, #reading-meta, #toc-overlay, #toc-backdrop, #table-scrollbar,
   #settings-drawer, #settings-backdrop,
   #find-bar, #shortcuts-overlay, #shortcuts-backdrop,
   #image-lightbox,

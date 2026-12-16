@@ -18,6 +18,7 @@ That command-palette list and the in-panel `?` overlay are the two fastest ways 
 - 🖌️ **Custom themes** — create, save, export and import your own colour themes; they live in your user settings, so they survive extension updates. See [Custom Themes](#custom-themes).
 - 🖊️ **Fully customizable typography** — Pick from curated font families (serif, sans-serif, monospace), any font size from 10px to 72px, and line height.
 - 📐 **6 reading widths** — Narrow, Medium, Wide, Wider, Ultra, and Full (100% window width).
+- 📊 **Large tables** — a floating horizontal scrollbar and a sticky header row, so wide and tall tables scroll without hunting for the table's own scrollbar.
 - 📋 **Table of Contents** — Auto-generated floating overlay with active heading highlight as you scroll.
 - 📊 **Reading progress bar + estimated reading time** — A thin progress bar tracks scroll position; a small corner badge shows "N min read · N,NNN words" (configurable words-per-minute).
 - 🔍 **Find in document** — `Ctrl`/`Cmd`+`F` opens an in-panel find bar (VS Code's own Find doesn't reach webview content) with match count, case toggle, and Enter/Shift+Enter navigation.
