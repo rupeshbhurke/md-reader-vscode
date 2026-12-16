@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## [Unreleased]
+## [0.7.0] — 2026-12-16
 
 ### Added
 - **Large tables are easier to scroll** (#29): when a table is wider than the window and its own scrollbar is below the screen, a horizontal scrollbar is pinned to the bottom of the window and stays in sync with the table. The header row now stays visible while you scroll down a tall table. Both are off in print/PDF.
