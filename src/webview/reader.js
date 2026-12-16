@@ -1026,9 +1026,81 @@
   // ── Scroll: progress bar + TOC highlight + sync ─────────────────────────────
   let ticking = false;
 
+  // ── Large tables: floating horizontal scrollbar + sticky header ─────────────
+  // A tall, wide table's own scrollbar sits at its bottom edge, off-screen.
+  // While that happens, a proxy scrollbar is pinned to the viewport bottom and
+  // kept in sync. Header cells are translated down (a plain `position: sticky`
+  // can't work: the overflow-x wrapper is the sticky containing block).
+  const tableBar = document.createElement('div');
+  tableBar.id = 'table-scrollbar';
+  tableBar.setAttribute('aria-hidden', 'true');
+  const tableBarSpacer = document.createElement('div');
+  tableBar.appendChild(tableBarSpacer);
+  document.body.appendChild(tableBar);
+
+  let barTarget = null;      // .table-wrap the proxy currently drives
+  let printing = false;
+
+  function resetStickyHeaders() {
+    readerContent.querySelectorAll('.table-wrap th').forEach((th) => { th.style.transform = ''; });
+  }
+
+  function updateTables() {
+    if (printing) { return; }
+    const vh = window.innerHeight;
+    let bar = null;
+    readerContent.querySelectorAll('.table-wrap').forEach((wrap) => {
+      const r = wrap.getBoundingClientRect();
+      const table = wrap.firstElementChild;
+      const head = table && table.tHead;
+      if (head) {
+        const inView = r.top < 0 && r.bottom > 0;
+        const max = r.height - head.offsetHeight - 2;
+        const dy = inView ? Math.min(Math.max(0, -r.top), Math.max(0, max)) : 0;
+        const t = dy > 0 ? 'translateY(' + dy + 'px)' : '';
+        head.querySelectorAll('th').forEach((th) => { if (th.style.transform !== t) { th.style.transform = t; } });
+      }
+      if (!bar && wrap.scrollWidth > wrap.clientWidth + 1 &&
+          r.top < vh - 40 && r.bottom > vh) {
+        bar = wrap;
+      }
+    });
+    if (!bar) {
+      barTarget = null;
+      tableBar.classList.remove('visible');
+      return;
+    }
+    const r = bar.getBoundingClientRect();
+    tableBar.style.left = r.left + 'px';
+    tableBar.style.width = r.width + 'px';
+    tableBarSpacer.style.width = bar.scrollWidth + 'px';
+    if (barTarget !== bar) {
+      barTarget = bar;
+      tableBar.scrollLeft = bar.scrollLeft;
+    }
+    tableBar.classList.add('visible');
+  }
+
+  // Comparing values (not flags) stops the two-way sync from echoing.
+  tableBar.addEventListener('scroll', () => {
+    if (barTarget && Math.abs(barTarget.scrollLeft - tableBar.scrollLeft) > 1) {
+      barTarget.scrollLeft = tableBar.scrollLeft;
+    }
+  });
+  readerContent.addEventListener('scroll', (e) => {
+    if (e.target === barTarget && Math.abs(tableBar.scrollLeft - e.target.scrollLeft) > 1) {
+      tableBar.scrollLeft = e.target.scrollLeft;
+    }
+  }, true);
+  window.addEventListener('resize', updateTables);
+  window.addEventListener('beforeprint', () => { printing = true; tableBar.classList.remove('visible'); resetStickyHeaders(); });
+  window.addEventListener('afterprint', () => { printing = false; updateTables(); });
+  if (window.ResizeObserver) { new ResizeObserver(updateTables).observe(readerContent); }
+
   function onScroll() {
     if (!ticking) {
       window.requestAnimationFrame(() => {
+        updateTables();
         updateProgressBar();
         highlightActiveTOCEntry();
         maybeSendScrollSync();
